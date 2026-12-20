@@ -302,7 +302,7 @@ fun CreateScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isRecording) "Stop & Analyze" else "Hum / Record")
+                            Text(if (isRecording) "Stop" else "Record", maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = {
@@ -313,7 +313,7 @@ fun CreateScreen(
                         ) {
                             Icon(Icons.Rounded.UploadFile, null, tint = NeonTeal, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Upload Audio")
+                            Text("Upload", maxLines = 1)
                         }
                     }
                 }
