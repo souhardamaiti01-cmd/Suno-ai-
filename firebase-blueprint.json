@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile storing account details and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "email": { "type": "string", "description": "User email (owner-only PII)." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "handle": { "type": "string", "description": "Unique creator handle." },
+        "bio": { "type": "string", "description": "Short creator bio." },
+        "avatarColor": { "type": "string", "description": "Hex accent color for avatar fallback." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "handle", "avatarColor", "createdAt", "updatedAt"]
+    },
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Public non-PII creator summary shown on the Explore feed and creator sheets.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "handle": { "type": "string", "description": "Public handle." },
+        "bio": { "type": "string", "description": "Short public bio." },
+        "avatarColor": { "type": "string", "description": "Hex accent color for avatar." },
+        "songCount": { "type": "integer", "description": "Count of published tracks." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "handle", "avatarColor", "songCount", "createdAt", "updatedAt"]
+    },
+    "Song": {
+      "title": "Song",
+      "description": "AI-generated musical composition with lyrics, structure, chord progression, MIDI patterns, and Studio mixer state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "creatorName": { "type": "string", "description": "Display name of the creator." },
+        "title": { "type": "string", "description": "Song title." },
+        "prompt": { "type": "string", "description": "Original prompt or seed description." },
+        "lyrics": { "type": "string", "description": "Structured lyrics with section tags." },
+        "style": { "type": "string", "description": "Musical style descriptors." },
+        "excludeStyles": { "type": "string", "description": "Negative style exclusions." },
+        "genre": { "type": "string", "description": "Primary genre." },
+        "mood": { "type": "string", "description": "Song mood descriptor." },
+        "vocalMode": { "type": "string", "enum": ["AUTO", "FEMALE", "MALE", "DUET", "INSTRUMENTAL"] },
+        "instrumental": { "type": "boolean", "description": "True when track has no vocals." },
+        "modelVersion": { "type": "string", "description": "AI model tier label." },
+        "bpm": { "type": "integer", "description": "Tempo in beats per minute (40-240)." },
+        "musicalKey": { "type": "string", "description": "Musical key signature." },
+        "transpose": { "type": "integer", "description": "Studio semitone transpose (-12..12)." },
+        "weirdness": { "type": "integer", "description": "Creative randomness slider (0..100)." },
+        "styleInfluence": { "type": "integer", "description": "Style adherence slider (0..100)." },
+        "durationSeconds": { "type": "integer", "description": "Estimated song length in seconds." },
+        "coverKey": { "type": "string", "description": "Cover artwork identifier." },
+        "visibility": { "type": "string", "enum": ["PRIVATE", "PUBLIC"] },
+        "playCount": { "type": "integer", "description": "Total play count." },
+        "likeCount": { "type": "integer", "description": "Total like count." },
+        "chordProgression": { "type": "array", "description": "Chord symbols across bars." },
+        "sections": { "type": "array", "description": "Structured song sections (name, bars, energy, lyricsExcerpt)." },
+        "melodyNotes": { "type": "array", "description": "MIDI note integers for lead melody." },
+        "bassLine": { "type": "array", "description": "MIDI note integers for bass line." },
+        "drumPattern": { "type": "array", "description": "16-step drum pattern tokens." },
+        "sourceAudioName": { "type": "string", "description": "Optional uploaded/recorded audio seed label." },
+        "remixedFromId": { "type": "string", "description": "Optional parent song ID if remixed." },
+        "stemVocals": { "type": "integer", "description": "Vocals stem level (0..100)." },
+        "stemDrums": { "type": "integer", "description": "Drums stem level (0..100)." },
+        "stemBass": { "type": "integer", "description": "Bass stem level (0..100)." },
+        "stemChords": { "type": "integer", "description": "Chords stem level (0..100)." },
+        "stemLead": { "type": "integer", "description": "Lead stem level (0..100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId", "creatorName", "title", "genre", "vocalMode", "instrumental",
+        "modelVersion", "bpm", "musicalKey", "transpose", "weirdness", "styleInfluence",
+        "durationSeconds", "coverKey", "visibility", "playCount", "likeCount",
+        "chordProgression", "sections", "melodyNotes", "bassLine", "drumPattern",
+        "stemVocals", "stemDrums", "stemBass", "stemChords", "stemLead",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "LikedSongRef": {
+      "title": "LikedSongRef",
+      "description": "User-scoped bookmark of a liked song.",
+      "type": "object",
+      "properties": {
+        "songId": { "type": "string" },
+        "title": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "genre": { "type": "string" },
+        "coverKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["songId", "title", "creatorName", "genre", "coverKey", "createdAt"]
+    },
+    "FollowedCreator": {
+      "title": "FollowedCreator",
+      "description": "User-scoped followed creator entry.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "avatarColor": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "displayName", "handle", "avatarColor", "createdAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User-authored playlist grouping songs.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "songIds": { "type": "array" },
+        "coverKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "songIds", "coverKey", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only user profile document."
+    },
+    "/creators/{creatorId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Public non-PII creator profiles for Explore discovery."
+    },
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "AI songs; owners have full control, signed-in users can read/list PUBLIC songs."
+    },
+    "/users/{userId}/likedSongs/{songId}": {
+      "schema": { "$ref": "#/entities/LikedSongRef" },
+      "description": "Owner-only liked songs index."
+    },
+    "/users/{userId}/following/{creatorId}": {
+      "schema": { "$ref": "#/entities/FollowedCreator" },
+      "description": "Owner-only followed creators list."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "Owner-only playlists collection."
+    }
+  }
+}

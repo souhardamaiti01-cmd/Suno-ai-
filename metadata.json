@@ -1,0 +1,6 @@
+{
+  "name": "Sonora",
+  "description": "AI music & song creation studio with custom lyrics, prompt-to-music, audio/hum recording, stem & studio editor, playlists, and community discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
