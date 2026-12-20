@@ -22,25 +22,42 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses
+      - name: Configure pre-installed Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" || true
-          sdkmanager --install "platforms;android-37" || sdkmanager --install "platforms;android-37.0" || true
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using Android SDK at: $SDK_DIR"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+          if [ -d "$SDK_DIR/cmdline-tools/latest/bin" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+            echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          else
+            SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+            if [ -n "$SDKMANAGER" ]; then
+              echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+            fi
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --install "platform-tools" || true
+            "$SDKMANAGER" --install "platforms;android-37" || "$SDKMANAGER" --install "platforms;android-37.0" || true
+          else
+            echo "Warning: sdkmanager not found; continuing with existing SDK."
+          fi
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Prepare debug signing keystore
         env:
@@ -48,10 +65,10 @@ jobs:
         run: |
           if [ -n "$SECRET_DEBUG_KEYSTORE_BASE64" ]; then
             echo "Restoring debug.keystore from GitHub secret..."
-            echo "$SECRET_DEBUG_KEYSTORE_BASE64" | base64 --decode > debug.keystore
+            printf '%s' "$SECRET_DEBUG_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > debug.keystore
           elif [ -f "debug.keystore.base64" ]; then
             echo "Restoring debug.keystore from debug.keystore.base64..."
-            base64 --decode debug.keystore.base64 > debug.keystore
+            tr -d '\r\n' < debug.keystore.base64 | base64 --decode > debug.keystore
           else
             echo "Generating a fresh debug.keystore for APK signing..."
             keytool -genkeypair -v \
@@ -116,33 +133,49 @@ jobs:
 
       - name: Checkout repository
         if: steps.check_secrets.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         if: steps.check_secrets.outputs.ready == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - name: Set up Android SDK
-        if: steps.check_secrets.outputs.ready == 'true'
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses
+      - name: Configure pre-installed Android SDK
         if: steps.check_secrets.outputs.ready == 'true'
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" || true
-          sdkmanager --install "platforms;android-37" || sdkmanager --install "platforms;android-37.0" || true
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using Android SDK at: $SDK_DIR"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+          if [ -d "$SDK_DIR/cmdline-tools/latest/bin" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+            echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          else
+            SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+            if [ -n "$SDKMANAGER" ]; then
+              echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+            fi
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --install "platform-tools" || true
+            "$SDKMANAGER" --install "platforms;android-37" || "$SDKMANAGER" --install "platforms;android-37.0" || true
+          else
+            echo "Warning: sdkmanager not found; continuing with existing SDK."
+          fi
 
       - name: Set up Gradle
         if: steps.check_secrets.outputs.ready == 'true'
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Restore release keystore
         if: steps.check_secrets.outputs.ready == 'true'
-        run: echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/my-upload-key.jks"
+        run: printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "${RUNNER_TEMP}/my-upload-key.jks"
 
       - name: Ensure gradlew is executable
         if: steps.check_secrets.outputs.ready == 'true'
